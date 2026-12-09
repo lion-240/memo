@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>me:mo（男性版）</title>
+<meta name="claude:search" content="コスメやスキンケア、カラコンの開封日と使用期限を管理し、顔の写真を記録して2枚並べて見比べられるスマホ向けメモアプリ。写真の気になる場所にハートの注釈を付けたり、その日使ったコスメをタグ付けしたりできる。白地に紺のシンプルなデザインで、ピンクや水色のテーマ、効果音のON/OFFも選べる。">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" id="appleIcon" href="icon-men-180.png">
+<link rel="icon" id="favIcon" href="icon-men-180.png">
+<meta name="apple-mobile-web-app-title" content="me:mo">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Montserrat:ital,wght@0,700;0,800;1,700;1,800&family=Noto+Sans+JP:wght@400;500;700&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+/* VOICE: やさしく、ちょっと遊び心。韓国のまとめ投稿みたいな、自分だけのスクラップ帳
+   IDEA: 白い紙に黒の細ペンで囲んだラベルと、ピンクのフチ文字。上下に薄ピンクの帯
+   PICTURE: ブラウザ窓風の枠に入った顔写真と、四角い吹き出し＋ハート
+   COLOUR/TYPE: 女性向け＝白×薄ピンク×黒／男性向け＝白×グレー×黒×紺。英字 Fredoka・Montserrat italic・Courier Prime、本文 Noto Sans JP
+   LAYOUT: スマホ1列、下にタブ、右下に＋ */
+:root{color-scheme:light}
+body{--bg:#fff;--band:#F8DCE4;--soft:#FDF1F4;--fill:#F7C8D5;--ink:#1d1d1f;--sub:#7b7479;--line:#1d1d1f;--hair:#ECE3E6;--btn:#F7C8D5;--btn-ink:#1d1d1f;--heart:#F08DAA;--star:#FFF4CF;--danger:#D9506A;--warn:#F9D3DE;--warn-ink:#C9577A;--badge-sh:#F7C8D5;--title-fill:#F9CFDC;--title-line:#1d1d1f;--on:#F7C8D5;--on-ink:#1d1d1f}
+body[data-skin=men]{--band:#E2E7EF;--soft:#F2F4F8;--fill:#ffffff;--ink:#1b2233;--sub:#6f7686;--line:#1b2233;--hair:#E1E5EC;--btn:#1F2E4D;--btn-ink:#fff;--heart:#1F2E4D;--star:#E2E7EF;--on:#1F2E4D;--on-ink:#fff;--danger:#C8475A;--warn:#DCE3EE;--warn-ink:#4F6B8F;--badge-sh:#C9D3E3;--title-fill:#CFE6F7;--title-line:#1F2E4D}
+body[data-tab=face]{--on:#DCD3F3;--btn:#DCD3F3;--soft:#F5F1FC}
+body[data-skin=men][data-tab=face]{--on:#4F6B8F;--btn:#4F6B8F;--soft:#EEF2F7;--on-ink:#fff;--btn-ink:#fff}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Noto Sans JP","Noto Sans CJK JP","Hiragino Sans",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6;padding-bottom:calc(104px + env(safe-area-inset-bottom));overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;transition:transform .12s ease,background .2s,color .2s}
+button:active{transform:scale(.94)}
+.it-ja{font-style:normal}
+.tw{font-family:"Courier Prime","Courier New",monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ヘッダー */
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-top:10px solid var(--band);padding:calc(8px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:center;gap:10px;max-width:560px;margin:0 auto}
+.logo{display:flex;align-items:center;font-family:Montserrat,Arial,sans-serif;font-style:italic;font-weight:800;font-size:30px;line-height:1;color:var(--ink);letter-spacing:-.01em}
+.yomi{font-size:10px;color:var(--sub);margin-left:6px;align-self:flex-end;padding-bottom:3px;white-space:nowrap}
+.logo .colon{display:inline-flex;flex-direction:column;align-items:center;gap:5px;margin:7px 2px 0 3px}
+.logo .colon svg:first-child{transform:translateX(2px)}
+.logo .colon svg{width:8px;height:8px;fill:var(--ink);display:block}
+.logo .c-women svg{width:10px;height:10px}
+.logo .c-men{gap:5px;margin-top:8px}.logo .c-men svg{width:6.5px;height:6.5px}
+.logo .c-men{display:none}
+body[data-skin=men] .logo .c-women{display:none}
+body[data-skin=men] .logo .c-men{display:inline-flex}
+.tabname{display:inline-block;margin-left:10px;border:1px solid var(--line);padding:3px 10px 2px;font-family:Montserrat,sans-serif;font-style:italic;font-weight:700;font-size:12px;letter-spacing:.04em;align-self:center}
+.icon-btn{margin-left:auto;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;flex:none}
+.icon-btn svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.6}
+.samplebar{max-width:560px;margin:8px auto 0;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;border:1px dashed var(--line);padding:5px 5px 5px 12px;color:var(--sub)}
+.samplebar,.samplebar[hidden]{display:none}
+.samplebar button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 12px;font-size:12px}
+main{padding:14px 16px;max-width:560px;margin:0 auto}
+.section{display:none;animation:fade .25s ease}.section.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pagetitle{display:flex;align-items:flex-end;gap:8px 10px;margin:4px 0 14px;flex-wrap:wrap}
+.pagetitle h1{white-space:nowrap}
+.pagetitle h1{font-family:Montserrat,sans-serif;font-style:italic;font-weight:800;font-size:31px;line-height:1.05;color:var(--title-fill);-webkit-text-stroke:3px var(--title-line);paint-order:stroke fill;letter-spacing:.02em;padding-right:4px}
+.pagetitle p{font-size:12px;color:var(--sub);padding-bottom:2px}
+.star{width:22px;height:22px;fill:var(--star);stroke:var(--line);stroke-width:1.3;flex:none}
+body[data-skin=men] .star{display:none}
+
+/* COSMEMO */
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.banner{grid-column:1/-1;border:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:12px;background:var(--soft)}
+.banner b{font-family:Montserrat,sans-serif;font-style:italic;font-weight:800;font-size:30px;line-height:1}
+.banner span{font-size:13px}
+.banner small{display:block;color:var(--sub);font-size:11px}
+.state-btns{display:flex;gap:8px;margin:4px 0 14px}
+.state-btns button{flex:1;border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:11px;font-size:14px;font-weight:700}
+.sum{background:var(--bg);border:1px solid var(--line);padding:10px 6px 8px;text-align:center}
+.sum.on{background:var(--soft);box-shadow:3px 3px 0 var(--line)}
+.sum b{display:block;font-family:Montserrat,sans-serif;font-style:italic;font-weight:800;font-size:24px;line-height:1.15}
+.sum span{font-size:11px;color:var(--sub)}
+.sum.danger b{color:var(--danger)}.sum.warn b{color:var(--warn-ink)}
+.tools{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.filter-btn{flex:none;display:flex;align-items:center;gap:4px;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:13px;max-width:44%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.filter-btn svg{width:16px;height:16px;stroke:var(--ink);fill:none;stroke-width:2;flex:none}
+.filter-btn.active{background:var(--on);color:var(--on-ink)}.filter-btn.active svg{stroke:var(--on-ink)}
+#cosmeFilter[hidden]{display:none}
+.sr-right{display:flex;align-items:center;gap:8px}
+.sr-right .views button{width:34px;height:34px}
+#cosmeSeg{margin-bottom:12px}
+#cosmeSeg button,#faceSeg button{padding:8px 4px 7px;font-style:normal;line-height:1.2}
+#cosmeSeg b,#faceSeg b{display:block;font-family:Montserrat,sans-serif;font-style:italic;font-weight:800;font-size:16px;letter-spacing:.04em}
+#cosmeSeg small,#faceSeg small{display:block;font-size:10px}
+.sortbox{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:0 12px 0 10px;height:36px;background:var(--bg)}
+.sortbox svg{width:16px;height:16px;stroke:var(--ink);fill:none;stroke-width:2;flex:none}
+.sortbox select{font-size:13px;padding:0}
+.badge{border-radius:6px!important;box-shadow:2px 2px 0 var(--badge-sh)}
+.search{flex:1;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:0 14px;background:var(--bg);height:42px}
+.search svg{width:16px;height:16px;stroke:var(--sub);fill:none;stroke-width:2;flex:none}
+.search input{border:none;outline:none;background:none;width:100%;font-size:16px}
+.views{display:flex;border:1px solid var(--line);overflow:hidden;flex:none}
+.views button{width:40px;height:40px;border:none;background:var(--bg);display:grid;place-items:center}
+.views button+button{border-left:1px solid var(--line)}
+.views button svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:1.6}
+.views button.on{background:var(--on)}.views button.on svg{stroke:var(--on-ink)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;margin-bottom:8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.chip{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:50%/50%;border-radius:999px;padding:6px 14px;font-size:13px;min-height:36px}
+.chip.on{background:var(--on);color:var(--on-ink)}
+.sortrow{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--sub);margin-bottom:8px}
+.sortrow select{width:auto;border:none;background:none;color:var(--ink);font-size:13px;padding:4px 0;font-weight:500}
+.badge{flex:none;font-size:11px;padding:2px 8px;border:1px solid var(--line);background:var(--bg);white-space:nowrap;color:var(--ink)}
+.badge.danger{background:var(--danger);border-color:var(--danger);color:#fff}.badge.warn{background:var(--warn);border-color:var(--warn);color:var(--ink)}.badge.mute{color:var(--sub);border-color:var(--hair)}
+.tag{display:inline-block;font-family:"Courier Prime","Courier New",monospace;font-size:11px;border:1px solid var(--hair);padding:0 6px;margin:4px 4px 0 0;color:var(--sub);background:var(--bg)}
+.tag.yes{background:var(--soft);border-color:var(--line);color:var(--ink)}
+.empty{text-align:center;color:var(--sub);padding:44px 10px;font-size:14px;grid-column:1/-1}
+.v-list{display:flex;flex-direction:column;gap:10px}
+.v-list .it{display:flex;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;text-align:left;width:100%}
+.thumb{flex:none;width:54px;height:54px;border-radius:6px;background:var(--soft);border:1px solid var(--hair);display:grid;place-items:center;overflow:hidden;font-family:"Courier Prime","Courier New",monospace;font-size:9px;font-weight:700;color:var(--sub)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.it .main{flex:1}
+.it .name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .meta{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.v-grid .it{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 6px 8px;text-align:left;position:relative}
+.v-grid .thumb{width:100%;height:auto;aspect-ratio:1;font-size:10px}
+.v-grid .name{font-size:12px;font-weight:700;margin-top:6px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:32px}
+.v-grid .badge{position:absolute;top:10px;right:10px;font-size:10px;padding:1px 6px}
+.v-grid .meta{font-size:10px;color:var(--sub)}
+.v-compact{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.v-compact .it{display:flex;align-items:center;gap:10px;width:100%;border:none;border-bottom:1px solid var(--hair);background:none;padding:11px 14px;text-align:left}
+.v-compact .it:last-child{border-bottom:none}
+.v-compact .dot{width:8px;height:8px;border-radius:50%;border:1px solid var(--line);flex:none}
+.v-compact .dot.danger{background:var(--danger);border-color:var(--danger)}.v-compact .dot.warn{background:var(--warn-ink);border-color:var(--warn-ink)}
+.v-compact .name{flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-compact .cat{font-size:11px;color:var(--sub);flex:none}
+.v-compact .d{font-size:12px;color:var(--sub);flex:none;min-width:58px;text-align:right}
+.v-compact .d.danger{color:var(--danger);font-weight:700}.v-compact .d.warn{color:var(--warn-ink);font-weight:700}
+
+/* FACELOG */
+.seg{display:flex;border:1px solid var(--line);margin-bottom:14px}
+.seg button{flex:1;border:none;background:var(--bg);padding:9px;font-size:14px;color:var(--sub)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--on);color:var(--on-ink);font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.win{background:var(--bg);border:1.2px solid var(--line);border-radius:10px;overflow:hidden;text-align:left;padding:0;width:100%}
+.win-bar{display:flex;align-items:center;gap:6px;padding:5px 8px;border-bottom:1.2px solid var(--line);background:var(--bg)}
+.win-bar svg{width:12px;height:12px;fill:none;stroke:var(--line);stroke-width:1.6;flex:none}
+.win-bar .addr{flex:1;height:12px;border:1px solid var(--line);border-radius:999px;background:var(--soft)}
+.win-bar .lbl{font-family:Montserrat,sans-serif;font-style:italic;font-weight:700;font-size:10px;color:var(--sub);flex:none}
+.win .info{padding:8px 10px 10px;border-top:1.2px solid var(--line)}
+.date{font-family:Montserrat,sans-serif;font-style:italic;font-weight:800;font-size:14px}
+.ago{font-size:11px;color:var(--sub);margin-left:6px;font-family:"Noto Sans JP","Noto Sans CJK JP",sans-serif;font-weight:500;font-style:normal}
+.pw{position:relative;width:100%;aspect-ratio:3/4;background:var(--soft);overflow:hidden}
+.pw>img{width:100%;height:100%;object-fit:cover;display:block}
+.pw .noimg{position:absolute;inset:0;display:grid;place-items:center;color:var(--sub);font-size:12px}
+.pw svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.heart{position:absolute;width:22px;height:22px;transform:translate(-50%,-55%);pointer-events:none;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
+.heart.small{width:14px;height:14px}
+.heart.pending{animation:pop .5s ease infinite alternate}
+@keyframes pop{to{transform:translate(-50%,-55%) scale(1.25)}}
+.callout{position:absolute;background:#fff;border:1.2px solid #1d1d1f;color:#1d1d1f;font-size:10px;line-height:1.35;padding:3px 6px;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;font-family:"Noto Sans JP","Noto Sans CJK JP",sans-serif;font-weight:700}
+.big .callout{font-size:14px;padding:6px 10px}
+.big .heart{width:30px;height:30px}
+.pins-hidden .callout,.pins-hidden .heart,.pins-hidden svg.lines{display:none}
+.pw.co{aspect-ratio:auto;overflow:visible;background:transparent}
+.pw.co .ph{position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;background:var(--soft)}
+.pw.co .ph>img{width:100%;height:100%;object-fit:cover;display:block}
+.pw.co .callout{box-sizing:border-box;white-space:normal;overflow:visible;text-overflow:clip;z-index:2;word-break:normal;overflow-wrap:anywhere}
+.pw.co svg.lines{z-index:1}
+.pw.co .ph .heart{z-index:3}
+.quick{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.cmp-sel{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);gap:4px;align-items:center;margin-bottom:10px}
+.cmp-sel span{text-align:center;color:var(--sub)}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.compare .pw{cursor:zoom-in}
+.compare .info{font-size:12px}
+.compare .info p{margin-top:4px;white-space:pre-wrap}
+.compare .info .k{color:var(--sub);font-style:normal}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;margin:2px 0 10px;font-size:13px;color:var(--sub)}
+.switch{position:relative;width:48px;height:28px;border-radius:999px;border:1px solid var(--line);background:var(--bg);flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:1px solid var(--line);transition:transform .2s}
+.switch.on{background:var(--on)}.switch.on::after{transform:translateX(20px)}
+.subh{display:inline-block;border:1px solid var(--line);font-family:Montserrat,sans-serif;font-style:italic;font-size:12px;font-weight:700;margin:22px 0 10px;padding:3px 10px 2px}
+.note{display:block;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 14px;text-align:left;width:100%;margin-bottom:8px}
+.note .pair{font-size:11px;color:var(--sub);font-family:"Courier Prime","Courier New",monospace}
+.note p{white-space:pre-wrap;margin-top:2px;font-size:14px}
+
+/* タブ・＋ */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);border-bottom:calc(8px + env(safe-area-inset-bottom)) solid var(--band);display:flex;z-index:10}
+nav button{flex:1;border:none;background:none;padding:8px 0 7px;line-height:1.2;font-family:Montserrat,sans-serif;font-style:italic;font-size:12px;font-weight:700;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--ink)}
+.navjp{font-family:"Noto Sans JP","Noto Sans CJK JP",sans-serif;font-style:normal;font-weight:500;font-size:10px;letter-spacing:0}
+.guide h3{font-size:16px;margin:16px 0 6px;display:flex;align-items:center;gap:8px}
+.guide h3 .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--on);color:var(--on-ink);font-family:Montserrat,sans-serif;font-style:italic;font-size:13px;flex:none}
+.guide p{font-size:14px;color:var(--ink)}
+.guide .lead{font-size:15px;margin-bottom:6px}
+.guide .box{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;margin-top:6px;font-size:13px}
+.guide .box b{display:block;font-family:Montserrat,sans-serif;font-style:italic;font-size:12px;margin-bottom:2px}
+nav button.on svg{fill:var(--fill)}
+.fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));height:52px;padding:0 20px 0 16px;gap:4px;font-weight:700;font-size:15px;border-radius:999px;display:flex!important;align-items:center;border:1.3px solid var(--line);background:var(--btn);color:var(--btn-ink);box-shadow:3px 3px 0 var(--line);z-index:11;display:grid;place-items:center}
+.fab svg{width:22px;height:22px;stroke:currentColor;stroke-width:2.2;fill:none}
+
+/* シート */
+.overlay{position:fixed;inset:0;background:rgba(29,29,31,.35);z-index:20;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.open{opacity:1;pointer-events:auto}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;border-top:10px solid var(--band);padding:10px 18px calc(24px + env(safe-area-inset-bottom));transform:translateY(30px);transition:transform .25s ease}
+.overlay.open .sheet{transform:none}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--hair);margin:0 auto 10px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sheet-head h2{font-size:17px}
+.x{border:none;background:none;font-size:24px;color:var(--sub);width:40px;height:40px}
+.field{margin-bottom:14px}
+.field>label,.field>.label{display:block;font-size:12px;color:var(--sub);margin-bottom:5px}
+input[type=text],input[type=date],input[type=number],select,textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 12px;font-size:16px;-webkit-appearance:none;appearance:none;outline:none}
+input:focus,select:focus,textarea:focus{box-shadow:2px 2px 0 var(--line)}
+textarea{min-height:72px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.mini{flex:none!important;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:9px 14px;font-size:13px;white-space:nowrap}
+.hint{font-size:12px;color:var(--sub);margin-top:5px}
+.preview{font-size:13px;background:var(--soft);border:1px dashed var(--line);padding:8px 12px;margin-top:6px}
+.btns{display:flex;gap:8px;margin-top:8px}
+.btn{width:100%;border:1.3px solid var(--line);border-radius:999px;padding:13px;font-size:15px;font-weight:700;background:var(--btn);color:var(--btn-ink);box-shadow:3px 3px 0 var(--line)}
+.btn:active{box-shadow:1px 1px 0 var(--line)}
+.btn.ghost{width:auto;flex:none;background:var(--bg);border-color:var(--danger);color:var(--danger);box-shadow:none;padding:13px 16px}
+.edit-photo .win{cursor:crosshair}
+.pinlist{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.pinitem{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:5px 5px 5px 10px;font-size:13px}
+.pinitem svg{width:14px;height:14px;flex:none}
+.pinitem span{flex:1}
+.pinitem button{border:none;background:var(--soft);border-radius:6px;width:34px;height:34px;color:var(--sub);font-size:16px}
+.pin-input{display:flex;gap:6px;margin-top:8px}
+.pin-input[hidden]{display:none}
+.pin-input input{flex:1}
+.used-info{font-size:12px;color:var(--sub);margin:-4px 0 12px}
+.photo-mini{display:flex;align-items:center;gap:10px}
+.photo-mini .thumb{width:64px;height:64px}
+.set-group{border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--hair);font-size:14px}
+.set-row:last-child{border-bottom:none}
+.set-row small{display:block;color:var(--sub);font-size:11px}
+.skins{display:flex;gap:8px}
+.skin{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 14px;font-size:13px;display:flex;align-items:center;gap:6px}
+.skin i{width:14px;height:14px;border-radius:50%;border:1px solid var(--line)}
+.skin.on{background:var(--on);color:var(--on-ink)}
+.set-btn{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 14px;font-size:13px}
+.viewer{position:fixed;inset:0;background:rgba(20,20,24,.9);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s}
+.viewer.open{opacity:1;pointer-events:auto}
+.viewer .pw{width:min(92vw,420px);border-radius:12px}
+.viewer .pw.co{border-radius:0}.viewer .pw.co .ph{border-radius:12px}.viewer .pw.co .callout{box-shadow:none}
+.viewer .vcap{color:#fff;margin-top:12px;font-size:13px;text-align:center;max-width:420px}
+.viewer .x{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(156px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:2px 2px 0 var(--line);font-size:13px;padding:8px 18px;border-radius:999px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:40;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body data-skin="men">
+
+<header>
+  <div class="hrow">
+    <div class="logo" aria-label="me:mo">me<span class="colon c-women"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2.1 0 3.6 1.2 4.6 2.7C12 6.2 13.5 5 15.6 5 19 5 21.1 8.4 19.6 11.8 17.5 16.4 12 21 12 21z"/></svg><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2.1 0 3.6 1.2 4.6 2.7C12 6.2 13.5 5 15.6 5 19 5 21.1 8.4 19.6 11.8 17.5 16.4 12 21 12 21z"/></svg></span><span class="colon c-men"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/></svg></span>mo</div><span class="yomi">ミーモ</span><div class="tabname" id="tabLabel">☆ COSMEMO</div>
+    <button class="icon-btn" id="openSettings" aria-label="設定"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <div class="samplebar" id="sampleBar" hidden><span>サンプルを表示しています</span><button id="sampleClear">サンプルを消す</button></div>
+</header>
+
+<main>
+  <section id="sec-cosme" class="section active">
+    <div class="pagetitle"><h1>My Cosme</h1><svg class="star" viewBox="0 0 24 24"><path d="M12 2.5l2.6 6.1 6.6.6-5 4.4 1.5 6.5L12 16.7 6.3 20.1l1.5-6.5-5-4.4 6.6-.6z" stroke-linejoin="round"/></svg><p>持っているコスメと使用期限</p></div>
+    <div class="seg" id="cosmeSeg"><button class="on" data-s="own"><b>HAVE</b><small>持っている</small></button><button data-s="done"><b>USED</b><small>使い切った</small></button><button data-s="wish"><b>WANT</b><small>ほしい</small></button></div>
+    <div class="summary" id="summary"></div>
+    <div class="tools">
+      <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="名前・ブランドで探す"></label>
+      <button class="filter-btn" id="filterBtn" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span id="filterLabel">しぼりこみ</span></button>
+    </div>
+    <div class="chips" id="cosmeFilter" hidden></div>
+    <div class="sortrow"><span id="countLabel"></span><div class="sr-right">
+      <label class="sortbox"><svg viewBox="0 0 24 24"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg><select id="sort" aria-label="並べ替え"><option value="exp">期限が近い順</option><option value="new">新しく登録した順</option><option value="name">名前順</option><option value="cat">種類順</option></select></label>
+    </div></div>
+    <div id="cosmeList"></div>
+  </section>
+
+  <section id="sec-face" class="section">
+    <div class="pagetitle"><h1>Face Log</h1><svg class="star" viewBox="0 0 24 24"><path d="M12 2.5l2.6 6.1 6.6.6-5 4.4 1.5 6.5L12 16.7 6.3 20.1l1.5-6.5-5-4.4 6.6-.6z" stroke-linejoin="round"/></svg><p>記録して、2枚でくらべる</p></div>
+    <div class="seg" id="faceSeg"><button class="on" data-view="log"><b>LOG</b><small>きろく</small></button><button data-view="compare"><b>COMPARE</b><small>くらべる</small></button></div>
+    <div id="faceLogView"><div class="grid2" id="faceGrid"></div></div>
+    <div id="faceCompareView" hidden>
+      <div class="quick">
+        <button class="chip" data-quick="1">最新 × 昨日</button>
+        <button class="chip" data-quick="7">最新 × 1週間前</button>
+        <button class="chip" data-quick="30">最新 × 1か月前</button>
+      </div>
+      <div class="cmp-sel"><select id="cmpA" aria-label="前の写真"></select><span>→</span><select id="cmpB" aria-label="あとの写真"></select></div>
+      <div class="toggle-row"><span>ハートのメモを表示</span><button class="switch" id="pinToggle" aria-label="ハートのメモを表示"></button></div>
+      <div class="compare" id="compareBox"></div>
+      <div id="noteBox" style="margin-top:14px">
+        <div class="field"><label for="cmpNote">比べて気づいたこと</label><textarea id="cmpNote" placeholder="例：カラコンはグレーよりブラウンのほうが自然"></textarea></div>
+        <button class="btn" id="noteSave">気づきを保存</button>
+      </div>
+      <div class="subh">MY NOTES ／ これまでの気づき</div>
+      <div id="noteList"></div>
+    </div>
+  </section>
+</main>
+
+<button class="fab" id="fab"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span id="fabLabel">追加</span></button>
+<nav>
+  <button class="on" data-tab="cosme"><svg viewBox="0 0 24 24"><rect x="9.2" y="2.5" width="5.6" height="6" rx="1.2"/><path d="M7.5 10.2a1.7 1.7 0 0 1 1.7-1.7h5.6a1.7 1.7 0 0 1 1.7 1.7v9.6a1.7 1.7 0 0 1-1.7 1.7H9.2a1.7 1.7 0 0 1-1.7-1.7z"/></svg>COSMEMO<small class="navjp">コスメの管理</small></button>
+  <button data-tab="face"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.6 10.6q.9-.9 1.8 0M13.6 10.6q.9-.9 1.8 0"/><path d="M9.6 14.6q2.4 1.9 4.8 0"/></svg>FACELOG<small class="navjp">顔の記録</small></button>
+</nav>
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+<div class="viewer" id="viewer"><button class="x" id="viewerClose" aria-label="閉じる">×</button><div id="viewerBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="sample-faces-men.js"></script>
+<script>
+{
+/* ===================== 種類と期限の目安 ===================== */
+const CATS=[
+  {g:'ベースメイク',items:[['下地',{m:6},'PRIMER'],['ファンデ（リキッド・クッション）',{m:6},'FOUNDATION'],['ファンデ（パウダー）',{m:12},'FOUNDATION'],['フェイスパウダー',{m:12},'POWDER'],['コンシーラー',{m:6},'CONCEALER']]},
+  {g:'ポイントメイク',items:[['リップ',{m:6},'LIP'],['チーク',{m:12},'CHEEK'],['アイシャドウ',{m:12},'SHADOW'],['ハイライト',{m:12},'HIGHLIGHT'],['シェーディング',{m:12},'SHADING'],['アイブロウ',{m:12},'BROW']]},
+  {g:'目元',items:[['マスカラ',{m:3},'MASCARA'],['アイライナー',{m:3},'LINER'],['涙袋ラメ',{m:6},'GLITTER'],['涙袋ペンシル',{m:12},'PENCIL']]},
+  {g:'カラコン',items:[['カラコン（1day）',null,'LENS'],['カラコン（2week）',{d:14},'LENS'],['カラコン（1month）',{m:1},'LENS'],['洗浄液',{m:3},'CARE']]},
+  {g:'スキンケア',items:[['化粧水',{m:6},'TONER'],['美容液',{m:6},'SERUM'],['乳液',{m:6},'EMULSION'],['クリーム',{m:6},'CREAM'],['パック（大袋）',{m:1},'MASK'],['日焼け止め',{m:12},'UV'],['クレンジング',{m:12},'CLEANSING'],['洗顔',{m:12},'WASH']]},
+  {g:'その他',items:[['その他',{m:6},'ITEM']]}
+];
+const CAT_MAP={};CATS.forEach(c=>c.items.forEach(([n,p,en])=>CAT_MAP[n]={group:c.g,p,en}));
+const PARTS=['肌','目','眉','鼻','唇','輪郭','髪','その他'];
+const REPI={yes:'リピあり',no:'リピなし',none:'まだわからない'};
+const SAMPLE_VER=9;
+const WINBAR=lbl=>`<div class="win-bar"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.6 6.1 6.6.6-5 4.4 1.5 6.5L12 16.7 6.3 20.1l1.5-6.5-5-4.4 6.6-.6z"/></svg><div class="addr"></div><span class="lbl">${lbl}</span></div>`;
+
+/* ===================== 設定（この端末だけ） ===================== */
+const APP_SKIN='men';
+const Settings={skin:APP_SKIN,sound:true,pins:true,view:'list',sort:'exp'};
+try{Object.assign(Settings,JSON.parse(localStorage.getItem('memo-settings-men')||'{}'));}catch(e){}
+const saveSettings=()=>{try{localStorage.setItem('memo-settings-men',JSON.stringify(Settings));}catch(e){}};
+Settings.skin=APP_SKIN;
+document.body.dataset.skin=Settings.skin;
+document.body.dataset.tab='cosme';
+const applySkinIcon=()=>{for(const id of ['appleIcon','favIcon']){const l=document.getElementById(id);if(l)l.href=`icon-${Settings.skin}-180.png`;}};applySkinIcon();
+
+/* ===================== 効果音（ぽち） ===================== */
+let actx=null;
+function beep(kind){
+  if(!Settings.sound)return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const notes=kind==='save'?[880,1320]:kind==='del'?[520,390]:kind==='pin'?[1180]:[990];
+    notes.forEach((f,i)=>{
+      const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*0.07;
+      o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.25,t+0.05);
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.07,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.09);
+      o.connect(g).connect(actx.destination);o.start(t);o.stop(t+0.1);
+    });
+  }catch(e){}
+}
+document.addEventListener('click',e=>{ if(e.target.closest('button,.chip,label.search')&&!e.target.closest('[data-nobeep]')) beep('tap'); },true);
+
+/* ===================== 保存（IndexedDB・この端末だけ） ===================== */
+const Store={
+  db:null,data:{cosme:[],face:[],notes:[]},
+  async init(){
+    try{
+      this.db=await new Promise((res,rej)=>{
+        const r=indexedDB.open('memo-app-men',2);
+        r.onupgradeneeded=()=>{const d=r.result;for(const s of ['cosme','face','notes']) if(!d.objectStoreNames.contains(s)) d.createObjectStore(s,{keyPath:'id'});};
+        r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);
+      });
+      for(const s of ['cosme','face','notes']) this.data[s]=await new Promise((res,rej)=>{const q=this.db.transaction(s).objectStore(s).getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error);});
+    }catch(e){this.db=null;}
+  },
+  _tx(s,fn){if(!this.db)return;try{fn(this.db.transaction(s,'readwrite').objectStore(s));}catch(e){}},
+  put(s,o){const a=this.data[s],i=a.findIndex(x=>x.id===o.id);if(i>=0)a[i]=o;else a.push(o);this._tx(s,st=>st.put(o));},
+  del(s,id){this.data[s]=this.data[s].filter(x=>x.id!==id);this._tx(s,st=>st.delete(id));}
+};
+
+/* ===================== 日付 ===================== */
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayStr=()=>fmt(new Date());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+const fmtJP=s=>{if(!s)return'';const d=parse(s);return `${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;};
+function addPeriod(s,p){const d=parse(s);if(p.m){const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+p.m);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));}else d.setDate(d.getDate()+p.d);return fmt(d);}
+const daysBetween=(a,b)=>Math.round((parse(b)-parse(a))/86400000);
+const periodText=p=>!p?'使い捨て':p.m?`${p.m}か月`:`${p.d}日`;
+const agoText=s=>{const n=daysBetween(s,todayStr());return n===0?'今日':n===1?'昨日':n>0?`${n}日前`:'';};
+function status(c){
+  if(stateOf(c)==='done')return{type:'mute',text:'使い切った',order:-(c.doneDate?parse(c.doneDate).getTime()/86400000:0)};
+  if(stateOf(c)==='wish')return{type:'mute',text:'ほしい',order:-(c.created||0)/86400000};
+  if(!c.period)return{type:'mute',text:'使い捨て',order:99999};
+  if(!c.openDate)return{type:'mute',text:'未開封',order:99998};
+  const exp=addPeriod(c.openDate,c.period),left=daysBetween(todayStr(),exp);
+  if(left<0)return{type:'danger',text:'期限切れ',order:left,exp};
+  if(left===0)return{type:'danger',text:'今日まで',order:0,exp};
+  return{type:left<=30?'warn':'',text:`あと${left}日`,order:left,exp};
+}
+
+/* ===================== 共通 ===================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),1700);}
+function openSheet(html){$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#overlay').classList.add('open');$('#sheet').scrollTop=0;}
+function closeSheet(){$('#overlay').classList.remove('open');}
+window.closeSheet=closeSheet;
+$('#overlay').addEventListener('click',e=>{if(e.target.id==='overlay')closeSheet();});
+function askDel(b){if(b.dataset.sure)return true;b.dataset.sure='1';b.textContent='もう一度タップで削除';return false;}
+const photoSrc=p=>!p?'':p.startsWith('sample:')?(window.SAMPLE_FACES||{})[p.slice(7)]||'':p;
+const HEART='<path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2.1 0 3.6 1.2 4.6 2.7C12 6.2 13.5 5 15.6 5 19 5 21.1 8.4 19.6 11.8 17.5 16.4 12 21 12 21z"/>';
+const heartSvg=(cls='')=>`<svg class="heart ${cls}" viewBox="0 0 24 24" style="fill:var(--heart);stroke:#fff;stroke-width:1.6">${HEART}</svg>`;
+
+/* 写真＋ハート＋吹き出しを描く。mode: 'dots'（ハートだけ）| 'callouts'（四角い枠と線つき） */
+function photoBox(f,mode,extraCls=''){
+  const src=photoSrc(f.photo),pins=f.pins||[];
+  const hearts=pins.map(p=>`<div style="position:absolute;width:0;height:0;left:${p.x}%;top:${p.y}%">${heartSvg(mode==='dots'?'small':'')}</div>`).join('');
+  const boxes=mode==='callouts'?pins.map((p,i)=>`<div class="callout" data-i="${i}" data-x="${p.x}" data-y="${p.y}">${esc(p.t)}</div>`).join('')+'<svg class="lines"></svg>':'';
+  const img=src?`<img src="${src}" alt="">`:'<div class="noimg">写真なし</div>';
+  if(mode==='callouts')return `<div class="pw co ${extraCls}"><div class="ph">${img}${hearts}</div>${boxes}</div>`;
+  return `<div class="pw ${extraCls}">${img}${hearts}</div>`;
+}
+/* 吹き出しの位置を決めて線を引く：吹き出しは写真の外（上と下の余白）に並べ、♡から線でつなぐ。顔の上には置かない */
+function layoutCallouts(root){
+  const pws=root.classList&&root.classList.contains('pw')?[root]:[...root.querySelectorAll('.pw.co')];
+  pws.forEach(pw=>{
+    const ph=pw.querySelector('.ph'),boxes=[...pw.querySelectorAll('.callout')],svg=pw.querySelector('svg.lines');
+    if(!ph)return;
+    if(!boxes.length||pw.classList.contains('pins-hidden')){pw.style.paddingTop=pw.style.paddingBottom='0px';if(svg)svg.innerHTML='';return;}
+    const W=ph.clientWidth,H=ph.clientHeight;if(!W)return;
+    const m=4,gap=5,pad=7;
+    const items=boxes.map(b=>{b.style.maxWidth=(W-m*2)+'px';b.style.width='';b.style.height='';b.style.left='0px';b.style.top='0px';
+      return {b,hx:+b.dataset.x/100*W,hy:+b.dataset.y/100*H,top:+b.dataset.y<50,w:b.offsetWidth,h:b.offsetHeight};});
+    const bands={top:items.filter(i=>i.top),bot:items.filter(i=>!i.top)};
+    const res={};
+    for(const k of ['top','bot']){
+      const list=bands[k].sort((p,q)=>p.hx-q.hx),n=list.length;
+      if(!n){res[k]={list,size:0};continue;}
+      const avail=W-m*2-gap*(n-1);
+      if(list.reduce((t,q)=>t+q.w,0)>avail){const each=avail/n;list.forEach(q=>{q.b.style.width=each+'px';q.w=each;});}
+      list.forEach(q=>{q.h=q.b.offsetHeight;q.x=q.hx-q.w/2;});
+      for(let i=0;i<n;i++){const lo=i?list[i-1].x+list[i-1].w+gap:m;if(list[i].x<lo)list[i].x=lo;}
+      for(let i=n-1;i>=0;i--){const hi=i<n-1?list[i+1].x-gap-list[i].w:W-m-list[i].w;if(list[i].x>hi)list[i].x=hi;}
+      list.forEach(q=>{q.x=Math.max(m,q.x);q.ax=Math.max(q.x+6,Math.min(q.hx,q.x+q.w-6));});
+      const rh=Math.max(...list.map(q=>q.h));
+      list.forEach(q=>{q.off=pad;if(n>1){q.b.style.height=rh+'px';q.h=rh;}});
+      res[k]={list,size:rh+pad*2};
+    }
+    const T=res.top.size,B=res.bot.size;
+    pw.style.paddingTop=T+'px';pw.style.paddingBottom=B+'px';
+    const segs=[];
+    res.top.list.forEach(q=>{const y=T-q.off-q.h;q.b.style.left=q.x+'px';q.b.style.top=y+'px';segs.push([q.ax,y+q.h,q.ax,T,q.hx,T+q.hy]);});
+    res.bot.list.forEach(q=>{const y=T+H+q.off;q.b.style.left=q.x+'px';q.b.style.top=y+'px';segs.push([q.ax,y,q.ax,T+H,q.hx,T+q.hy]);});
+    const TW=pw.clientWidth,TH=T+H+B;
+    svg.setAttribute('viewBox',`0 0 ${TW} ${TH}`);
+    svg.innerHTML=segs.map(([x1,y1,x2,y2,x3,y3])=>`<polyline points="${x1},${y1} ${x2},${y2} ${x3},${y3}" fill="none" stroke="var(--ink)" stroke-width="1.2"/><circle cx="${x1}" cy="${y1}" r="1.8" fill="var(--ink)"/>`).join('');
+  });
+}
+const calloutRO=new ResizeObserver(entries=>entries.forEach(en=>layoutCallouts(en.target.closest('.pw')||en.target)));
+
+let tab='cosme',faceView='log',cosmeFilter='all',cosmeSeg='own';
+const stateOf=c=>c.state||'own';
+
+/* ===================== タブ ===================== */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  tab=b.dataset.tab;
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#sec-cosme').classList.toggle('active',tab==='cosme');
+  $('#sec-face').classList.toggle('active',tab==='face');
+  $('#tabLabel').textContent=tab==='cosme'?'☆ COSMEMO':'☆ FACELOG';
+  document.body.dataset.tab=tab;
+  window.scrollTo(0,0);render();
+});
+$('#fab').onclick=()=>tab==='cosme'?cosmeForm():faceForm();
+
+/* ===================== COSMEMO：一覧 ===================== */
+$('#q').addEventListener('input',()=>renderCosme());
+$('#sort').value=Settings.sort;
+$('#sort').onchange=e=>{Settings.sort=e.target.value;saveSettings();renderCosme();};
+Settings.view='grid';
+const usedCount=id=>Store.data.face.filter(f=>(f.cosmeIds||[]).includes(id)).length;
+const thumbHTML=c=>`<div class="thumb">${c.photo?`<img src="${c.photo}" alt="">`:esc(CAT_MAP[c.cat]?.en||'ITEM')}</div>`;
+
+function renderCosme(){
+  document.querySelectorAll('#cosmeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===cosmeSeg));
+  const all=Store.data.cosme.filter(c=>stateOf(c)===cosmeSeg).map(c=>({...c,st:status(c)}));
+  const nExp=all.filter(c=>c.st.type==='danger').length,nSoon=all.filter(c=>c.st.type==='warn').length;
+  if(cosmeSeg==='own'){
+  $('#summary').innerHTML=`
+    <button class="sum danger ${cosmeFilter==='expired'?'on':''}" data-f="expired"><b>${nExp}</b><span>期限切れ</span></button>
+    <button class="sum warn ${cosmeFilter==='soon'?'on':''}" data-f="soon"><b>${nSoon}</b><span>30日以内</span></button>
+    <button class="sum ${cosmeFilter==='all'?'on':''}" data-f="all"><b>${all.length}</b><span>持っているコスメ</span></button>`;
+  }else if(cosmeSeg==='done'){
+    const y=new Date().getFullYear(),thisYear=all.filter(c=>c.doneDate&&parse(c.doneDate).getFullYear()===y).length;
+    $('#summary').innerHTML=`<div class="banner"><b>${all.length}</b><span>個、使い切りました！<small>今年は ${thisYear}個。持っているコスメの編集画面から「使い切った！」で記録できます</small></span></div>`;
+  }else{
+    $('#summary').innerHTML=`<div class="banner"><b>${all.length}</b><span>個のほしいもの<small>友達やSNSで見たおすすめを、だれのおすすめかと一緒にメモできます</small></span></div>`;
+  }
+  $('#summary').querySelectorAll('.sum').forEach(b=>b.onclick=()=>{cosmeFilter=cosmeFilter===b.dataset.f?'all':b.dataset.f;renderCosme();});
+
+  const filters=[['all','すべて'],...CATS.map(c=>[c.g,c.g]),...(cosmeSeg==='wish'?[]:[['repi','リピあり'],['norepi','リピなし']])];
+  $('#cosmeFilter').innerHTML=filters.map(([k,l])=>`<button class="chip ${cosmeFilter===k?'on':''}" data-f="${esc(k)}">${esc(l)}</button>`).join('');
+  $('#cosmeFilter').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cosmeFilter=b.dataset.f;renderCosme();});
+  const fl={expired:'期限切れ',soon:'30日以内',repi:'リピあり',norepi:'リピなし'}[cosmeFilter]||(cosmeFilter==='all'?'':cosmeFilter);
+  $('#filterLabel').textContent=fl?'しぼりこみ：'+fl:'しぼりこみ';
+  $('#filterBtn').classList.toggle('active',!!fl);
+
+  const q=$('#q').value.trim().toLowerCase();
+  let list=all.filter(c=>{
+    if(q&&!(`${c.name} ${c.brand} ${c.cat} ${c.by||''}`.toLowerCase().includes(q)))return false;
+    switch(cosmeFilter){
+      case 'all':return true;case 'repi':return c.repi==='yes';case 'norepi':return c.repi==='no';
+      case 'expired':return c.st.type==='danger';case 'soon':return c.st.type==='warn';
+      default:return (CAT_MAP[c.cat]?.group||'その他')===cosmeFilter;
+    }
+  });
+  const catIdx=n=>Object.keys(CAT_MAP).indexOf(n);
+  const sorters={exp:(a,b)=>a.st.order-b.st.order,new:(a,b)=>(b.created||0)-(a.created||0),name:(a,b)=>a.name.localeCompare(b.name,'ja'),cat:(a,b)=>catIdx(a.cat)-catIdx(b.cat)||a.st.order-b.st.order};
+  list.sort(sorters[Settings.sort]||sorters.exp);
+  $('#countLabel').textContent=`${list.length}件`;
+
+  const box=$('#cosmeList');box.className='v-'+Settings.view;
+  if(!list.length){box.className='';box.innerHTML=`<div class="empty">${all.length?'この条件のコスメはありません':(cosmeSeg==='done'?'まだ使い切ったコスメはありません<br>コスメの編集画面で「使い切った！」を押すとここに入ります':cosmeSeg==='wish'?'ほしいものはまだありません<br>右下の＋から、おすすめされたコスメをメモしてね':'まだ何も登録されていません<br>右下の＋から追加してね')}</div>`;return;}
+  if(Settings.view==='grid'){
+    box.innerHTML=list.map(c=>`<button class="it" data-id="${c.id}">${thumbHTML(c)}<span class="badge ${c.st.type}">${c.st.text}</span><div class="name">${esc(c.name)}</div><div class="meta">${esc(c.brand||c.cat)}</div></button>`).join('');
+  }else if(Settings.view==='compact'){
+    box.innerHTML=list.map(c=>`<button class="it" data-id="${c.id}"><span class="dot ${c.st.type}"></span><span class="name">${esc(c.name)}</span><span class="cat">${esc(c.cat.replace(/（.*）/,''))}</span><span class="d ${c.st.type}">${c.st.text}</span></button>`).join('');
+  }else{
+    box.innerHTML=list.map(c=>{const n=usedCount(c.id);return `<button class="it" data-id="${c.id}">${thumbHTML(c)}
+      <div class="main"><div class="name">${esc(c.name)}</div>
+      <div class="meta">${esc(c.brand?c.brand+'・':'')}${esc(c.cat)}${stateOf(c)==='done'&&c.doneDate?'｜'+fmtJP(c.doneDate)+' 使い切った':''}${stateOf(c)==='wish'&&c.by?'｜♡ '+esc(c.by):''}${c.st.exp?'｜〜'+fmtJP(c.st.exp):''}</div>
+      <div>${[c.repi&&c.repi!=='none'?`<span class="tag ${c.repi==='yes'?'yes':''}">${REPI[c.repi]}</span>`:'',n?`<span class="tag">使った日 ${n}</span>`:'',c.memo?'<span class="tag">メモ</span>':''].filter(Boolean).slice(0,2).join('')}</div></div>
+      <span class="badge ${c.st.type}">${c.st.text}</span></button>`;}).join('');
+  }
+  box.querySelectorAll('.it').forEach(b=>b.onclick=()=>cosmeForm(b.dataset.id));
+}
+
+document.querySelectorAll('#cosmeSeg button').forEach(b=>b.onclick=()=>{cosmeSeg=b.dataset.s;cosmeFilter='all';render();});
+$('#filterBtn').onclick=()=>{const c=$('#cosmeFilter');c.hidden=!c.hidden;$('#filterBtn').setAttribute('aria-expanded',String(!c.hidden));};
+/* ===================== COSMEMO：登録・編集 ===================== */
+function resizeImage(file,ratio){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>{const img=new Image();img.onload=()=>{
+      let sw=img.width,sh=img.height,sx=0,sy=0;
+      if(ratio){ if(sw/sh>ratio){sw=sh*ratio;sx=(img.width-sw)/2;} else {sh=sw/ratio;sy=(img.height-sh)/2;} }
+      const max=1000,s=Math.min(1,max/Math.max(sw,sh)),cv=document.createElement('canvas');
+      cv.width=Math.round(sw*s);cv.height=Math.round(sh*s);
+      cv.getContext('2d').drawImage(img,sx,sy,sw,sh,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.82));
+    };img.onerror=rej;img.src=r.result;};
+    r.onerror=rej;r.readAsDataURL(file);
+  });
+}
+function cosmeForm(id){
+  const c=id?Store.data.cosme.find(x=>x.id===id):{id:uid(),name:'',brand:'',cat:'リップ',buyDate:'',openDate:'',period:{m:6},repi:'none',memo:'',photo:'',created:Date.now()};
+  const usedDays=id?Store.data.face.filter(f=>(f.cosmeIds||[]).includes(id)).sort((a,b)=>a.date.localeCompare(b.date)).map(f=>fmtJP(f.date)):[];
+  const opts=CATS.map(g=>`<optgroup label="${g.g}">${g.items.map(([n])=>`<option ${n===c.cat?'selected':''}>${n}</option>`).join('')}</optgroup>`).join('');
+  const p=c.period;let photo=c.photo||'';let st=id?stateOf(c):(cosmeSeg==='wish'?'wish':'own');
+  openSheet(`
+    <div class="sheet-head"><h2>${st==='wish'?(id?'ほしいものを編集':'ほしいものをメモ'):st==='done'?'使い切ったコスメ':(id?'コスメを編集':'コスメを登録')}</h2><button class="x" onclick="closeSheet()" aria-label="閉じる">×</button></div>
+    <div class="field photo-mini"><div class="thumb" id="cThumb">${photo?`<img src="${photo}" alt="">`:esc(CAT_MAP[c.cat]?.en||'')}</div>
+      <label class="mini">写真を選ぶ（なくてもOK）<input type="file" id="cPhoto" accept="image/*" hidden></label></div>
+    <div class="field"><label for="fName">名前 *</label><input type="text" id="fName" value="${esc(c.name)}" placeholder="例：ぷるぷるティント 03"></div>
+    <div class="field"><label for="fBrand">ブランド</label><input type="text" id="fBrand" value="${esc(c.brand)}" placeholder="例：mellow"></div>
+    <div class="field"><label for="fCat">種類</label><select id="fCat">${opts}</select></div>
+    ${st!=='done'?`<div class="field"><span class="label">登録先</span><div class="chips wrap" id="fState"><button class="chip ${st==='own'?'on':''}" data-v="own">持っている</button><button class="chip ${st==='wish'?'on':''}" data-v="wish">ほしい（おすすめメモ）</button></div></div>`:''}
+    <div id="wishFields"><div class="field"><label for="fBy">だれのおすすめ？</label><input type="text" id="fBy" value="${esc(c.by||'')}" placeholder="例：友達、好きなYouTuber、雑誌"></div></div>
+    <div id="ownFields">
+    <div class="field"><label for="fBuy">購入日</label><div class="row"><input type="date" id="fBuy" value="${c.buyDate||''}"><button class="mini" data-today="fBuy">今日</button></div></div>
+    <div class="field"><label for="fOpen">開封日</label><div class="row"><input type="date" id="fOpen" value="${c.openDate||''}"><button class="mini" data-today="fOpen">今日</button></div><div class="hint">空のままだと「未開封」になります</div></div>
+    <div class="field" id="periodField"><label for="fPNum">開封後の期限の目安</label>
+      <div class="row"><input type="number" id="fPNum" min="1" value="${p?(p.m||p.d):''}"><select id="fPUnit"><option value="m" ${!p||p.m?'selected':''}>か月</option><option value="d" ${p&&p.d?'selected':''}>日</option></select></div>
+      <div class="hint">種類を選ぶと平均的な目安が入ります。パッケージに書いてあればそちらに合わせてね</div>
+      <div class="preview" id="fPreview"></div></div>
+    <div class="field"><span class="label">リピする？</span><div class="chips wrap" id="fRepi">${Object.entries(REPI).map(([k,l])=>`<button class="chip ${c.repi===k?'on':''}" data-v="${k}">${l}</button>`).join('')}</div></div>
+    </div>
+    <div class="field"><label for="fMemo">ひとことメモ</label><textarea id="fMemo" placeholder="例：色はかわいいけど乾燥する">${esc(c.memo)}</textarea></div>
+    ${usedDays.length?`<div class="used-info">FACELOGで使った日：${usedDays.join('、')}</div>`:''}
+    ${id&&st==='own'?'<div class="state-btns"><button id="fDone" data-nobeep>使い切った！</button></div>':''}
+    ${id&&st==='done'?`<div class="state-btns"><button id="fUndo">持っているに戻す</button></div><div class="hint" style="margin:-6px 0 12px">${c.doneDate?fmtJP(c.doneDate)+' に使い切りました':''}</div>`:''}
+    ${id&&st==='wish'?'<div class="state-btns"><button id="fBought" data-nobeep>買った！（持っているに移す）</button></div>':''}
+    <div class="btns">${id?'<button class="btn ghost" id="fDel" data-nobeep>削除</button>':''}<button class="btn" id="fSave" data-nobeep>保存</button></div>`);
+  let repi=c.repi||'none';
+  const disposable=()=>CAT_MAP[$('#fCat').value]?.p===null;
+  const curPeriod=()=>{if(disposable())return null;const n=parseInt($('#fPNum').value,10);if(!n||n<1)return null;return $('#fPUnit').value==='m'?{m:n}:{d:n};};
+  const showState=()=>{$('#wishFields').style.display=st==='wish'?'':'none';$('#ownFields').style.display=st==='wish'?'none':'';};
+  $('#fState')?.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{st=b.dataset.v;$('#fState').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));showState();});
+  showState();
+  const upd=()=>{
+    $('#periodField').style.display=disposable()?'none':'';
+    const per=curPeriod(),op=$('#fOpen').value;
+    $('#fPreview').textContent=!per?'期限の目安を入れてください':!op?`開封したら ${periodText(per)} が目安です`:`使用期限：${fmtJP(addPeriod(op,per))} まで`;
+    if(!photo)$('#cThumb').textContent=CAT_MAP[$('#fCat').value]?.en||'';
+  };
+  $('#fCat').onchange=()=>{const d=CAT_MAP[$('#fCat').value].p;if(d){$('#fPNum').value=d.m||d.d;$('#fPUnit').value=d.m?'m':'d';}upd();};
+  ['#fPNum','#fPUnit','#fOpen'].forEach(s=>$(s).addEventListener('input',upd));
+  $('#sheet').querySelectorAll('[data-today]').forEach(b=>b.onclick=()=>{$('#'+b.dataset.today).value=todayStr();upd();});
+  $('#fRepi').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{repi=b.dataset.v;$('#fRepi').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));});
+  $('#cPhoto').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{photo=await resizeImage(file,1);$('#cThumb').innerHTML=`<img src="${photo}" alt="">`;}catch(err){toast('写真を読み込めませんでした');}};
+  upd();
+  $('#fSave').onclick=()=>{
+    const name=$('#fName').value.trim();
+    if(!name){toast('名前を入れてね');return;}
+    if(st!=='wish'&&!disposable()&&!curPeriod()){toast('期限の目安を入れてね');return;}
+    Store.put('cosme',{...c,name,brand:$('#fBrand').value.trim(),cat:$('#fCat').value,buyDate:$('#fBuy').value,openDate:$('#fOpen').value,period:st==='wish'?CAT_MAP[$('#fCat').value].p:curPeriod(),repi,memo:$('#fMemo').value.trim(),photo,state:st,by:$('#fBy').value.trim()});
+    beep('save');closeSheet();if(!id&&st!==cosmeSeg){cosmeSeg=st;cosmeFilter='all';}render();toast('保存しました');
+  };
+  $('#fDone')?.addEventListener('click',()=>{Store.put('cosme',{...c,state:'done',doneDate:todayStr()});beep('save');beep('pin');closeSheet();render();toast('使い切りおめでとう！');});
+  $('#fUndo')?.addEventListener('click',()=>{const x={...c,state:'own'};delete x.doneDate;Store.put('cosme',x);closeSheet();render();toast('持っているに戻しました');});
+  $('#fBought')?.addEventListener('click',()=>{Store.put('cosme',{...c,state:'own',buyDate:todayStr(),openDate:'',period:CAT_MAP[c.cat]?.p??c.period});beep('save');closeSheet();cosmeSeg='own';cosmeFilter='all';render();toast('持っているに移しました');});
+  if(id)$('#fDel').onclick=function(){
+    if(!askDel(this)){beep('tap');return;}
+    Store.del('cosme',id);
+    Store.data.face.forEach(f=>{if((f.cosmeIds||[]).includes(id)){f.cosmeIds=f.cosmeIds.filter(x=>x!==id);Store.put('face',f);}});
+    beep('del');closeSheet();render();toast('削除しました');
+  };
+}
+
+/* ===================== FACELOG：きろく ===================== */
+document.querySelectorAll('#sec-face .seg button').forEach(b=>b.onclick=()=>{
+  faceView=b.dataset.view;
+  document.querySelectorAll('#sec-face .seg button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#faceLogView').hidden=faceView!=='log';$('#faceCompareView').hidden=faceView!=='compare';
+  renderFace();
+});
+const facesSorted=()=>[...Store.data.face].sort((a,b)=>b.date.localeCompare(a.date)||(b.created||0)-(a.created||0));
+const cosmeName=id=>Store.data.cosme.find(c=>c.id===id)?.name;
+
+function renderFace(){
+  if(faceView!=='log'){renderCompare();return;}
+  const list=facesSorted();
+  if(!list.length){$('#faceGrid').innerHTML='<div class="empty">まだ記録がありません<br>右下の＋から今日の顔を残してね</div>';return;}
+  $('#faceGrid').innerHTML=list.map(f=>`<button class="fcard win" data-id="${f.id}">${WINBAR('FACE LOG')}${photoBox(f,'dots',Settings.pins?'':'pins-hidden')}
+    <div class="info"><div class="date">${fmtJP(f.date)}<span class="ago">${agoText(f.date)}</span></div>
+    <div>${(f.parts||[]).map(p=>`<span class="tag">${esc(p)}</span>`).join('')}${(f.pins||[]).length?`<span class="tag yes">♡ ${(f.pins||[]).length}</span>`:''}</div></div></button>`).join('');
+  $('#faceGrid').querySelectorAll('.fcard').forEach(b=>b.onclick=()=>faceForm(b.dataset.id));
+}
+
+/* ===================== FACELOG：くらべる ===================== */
+let cmpA=null,cmpB=null;
+function syncPinToggle(){$('#pinToggle').classList.toggle('on',Settings.pins);}
+$('#pinToggle').onclick=()=>{Settings.pins=!Settings.pins;saveSettings();syncPinToggle();renderCompare();};
+function renderCompare(){
+  syncPinToggle();
+  const list=facesSorted();
+  if(list.length<2){
+    $('#compareBox').innerHTML='<div class="empty">記録が2つ以上あるとくらべられます</div>';
+    $('#cmpA').innerHTML=$('#cmpB').innerHTML='';$('#noteBox').hidden=true;renderNotes();return;
+  }
+  $('#noteBox').hidden=false;
+  if(!list.find(f=>f.id===cmpA)){const t=addPeriod(list[0].date,{d:-7}),older=list.slice(1);cmpA=older.reduce((b,f)=>Math.abs(daysBetween(f.date,t))<Math.abs(daysBetween(b.date,t))?f:b,older[0]).id;}
+  if(!list.find(f=>f.id===cmpB))cmpB=list[0].id;
+  const opts=sel=>list.map(f=>`<option value="${f.id}" ${f.id===sel?'selected':''}>${fmtJP(f.date)}（${agoText(f.date)}）</option>`).join('');
+  $('#cmpA').innerHTML=opts(cmpA);$('#cmpB').innerHTML=opts(cmpB);
+  const col=id=>{const f=list.find(x=>x.id===id),cs=(f.cosmeIds||[]).map(cosmeName).filter(Boolean);
+    return `<div class="col win">${WINBAR(agoText(f.date).replace('今日','TODAY'))}<div data-zoom="${f.id}">${photoBox(f,'callouts',Settings.pins?'':'pins-hidden')}</div>
+      <div class="info"><div class="date">${fmtJP(f.date)}<span class="ago">${agoText(f.date)}</span></div>
+      <div>${(f.parts||[]).map(p=>`<span class="tag">${esc(p)}</span>`).join('')}</div>
+      ${cs.length?`<p><span class="k">使ったコスメ：</span>${cs.map(esc).join('、')}</p>`:''}
+      ${f.memo?`<p>${esc(f.memo)}</p>`:''}</div></div>`;};
+  $('#compareBox').innerHTML=col(cmpA)+col(cmpB);
+  $('#compareBox').querySelectorAll('.pw .ph').forEach(pw=>calloutRO.observe(pw));
+  requestAnimationFrame(()=>layoutCallouts($('#compareBox')));
+  $('#compareBox').querySelectorAll('[data-zoom]').forEach(z=>z.onclick=()=>openViewer(z.dataset.zoom));
+  const n=findNote(cmpA,cmpB);$('#cmpNote').value=n?n.text:'';
+  renderNotes();
+}
+$('#cmpA').onchange=e=>{cmpA=e.target.value;renderCompare();};
+$('#cmpB').onchange=e=>{cmpB=e.target.value;renderCompare();};
+document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>{
+  const list=facesSorted();if(list.length<2){toast('記録が2つ以上必要です');return;}
+  const latest=list[0],days=+b.dataset.quick;cmpB=latest.id;
+  const target=days===30?addPeriod(latest.date,{m:-1}):addPeriod(latest.date,{d:-days});
+  const older=list.slice(1);
+  cmpA=older.reduce((best,f)=>Math.abs(daysBetween(f.date,target))<Math.abs(daysBetween(best.date,target))?f:best,older[0]).id;
+  const gap=daysBetween(list.find(f=>f.id===cmpA).date,latest.date);
+  if(gap!==daysBetween(target,latest.date))toast(`いちばん近い ${gap}日前 の記録とくらべます`);
+  renderCompare();
+});
+const findNote=(a,b)=>Store.data.notes.find(n=>n.aId===a&&n.bId===b);
+function renderNotes(){
+  const fd=id=>Store.data.face.find(f=>f.id===id);
+  const ns=Store.data.notes.filter(n=>fd(n.aId)&&fd(n.bId)).sort((x,y)=>y.created-x.created);
+  $('#noteList').innerHTML=ns.length?ns.map(n=>`<button class="note" data-a="${n.aId}" data-b="${n.bId}"><div class="pair">${fmtJP(fd(n.aId).date)} → ${fmtJP(fd(n.bId).date)}</div><p>${esc(n.text)}</p></button>`).join(''):'<div class="hint">2枚を並べて気づいたことを残すと、ここにたまっていきます</div>';
+  $('#noteList').querySelectorAll('.note').forEach(b=>b.onclick=()=>{cmpA=b.dataset.a;cmpB=b.dataset.b;renderCompare();window.scrollTo({top:0,behavior:'smooth'});});
+}
+$('#noteSave').onclick=()=>{
+  if(!cmpA||!cmpB)return;
+  const text=$('#cmpNote').value.trim(),n=findNote(cmpA,cmpB);
+  if(!text){if(n){Store.del('notes',n.id);beep('del');toast('気づきを消しました');renderNotes();}else toast('気づいたことを書いてね');return;}
+  Store.put('notes',{...(n||{id:uid(),aId:cmpA,bId:cmpB,created:Date.now()}),text});
+  beep('save');renderNotes();toast('保存しました');
+};
+$('#noteSave').dataset.nobeep='1';
+
+/* 大きく見る */
+function openViewer(id){
+  const f=Store.data.face.find(x=>x.id===id);if(!f)return;
+  $('#viewerBody').innerHTML=photoBox(f,'callouts','big '+(Settings.pins?'':'pins-hidden'))+`<div class="vcap">${fmtJP(f.date)}（${agoText(f.date)}）${f.memo?'<br>'+esc(f.memo):''}</div>`;
+  $('#viewer').classList.add('open');
+  requestAnimationFrame(()=>layoutCallouts($('#viewerBody')));
+}
+$('#viewerClose').onclick=()=>$('#viewer').classList.remove('open');
+$('#viewer').addEventListener('click',e=>{if(e.target.id==='viewer')$('#viewer').classList.remove('open');});
+
+/* ===================== FACELOG：記録・編集（ハートの注釈つき） ===================== */
+function faceForm(id){
+  const f=id?Store.data.face.find(x=>x.id===id):{id:uid(),date:todayStr(),photo:'',parts:[],cosmeIds:[],memo:'',pins:[],created:Date.now()};
+  let photo=f.photo,parts=[...(f.parts||[])],cos=[...(f.cosmeIds||[])].filter(cosmeName),pins=(f.pins||[]).map(p=>({...p})),pending=null;
+  const cosmeChips=Store.data.cosme.filter(c=>stateOf(c)!=='wish').length
+    ?[...Store.data.cosme].filter(c=>stateOf(c)!=='wish').sort((a,b)=>Object.keys(CAT_MAP).indexOf(a.cat)-Object.keys(CAT_MAP).indexOf(b.cat)).map(c=>`<button class="chip ${cos.includes(c.id)?'on':''}" data-c="${c.id}">${esc(c.name)}</button>`).join('')
+    :'<div class="hint">COSMEMOに登録したコスメがここに出てきます</div>';
+  openSheet(`
+    <div class="sheet-head"><h2>${id?'記録を編集':'今日の顔を記録'}</h2><button class="x" onclick="closeSheet()" aria-label="閉じる">×</button></div>
+    <div class="field edit-photo"><div id="pinArea"></div>
+      <div class="row" style="margin-top:8px"><label class="mini">${photo?'写真を変える':'写真を選ぶ'}<input type="file" id="fPhoto" accept="image/*" hidden></label><span class="hint" id="pinHint" style="margin:0">${photo?'写真をタップすると、気になる場所にハートを付けられます':''}</span></div>
+      <div class="pin-input" id="pinInput" hidden><input type="text" id="pinText" maxlength="24" placeholder="例：頬にニキビ"><button class="mini" id="pinAdd" data-nobeep>付ける</button><button class="mini" id="pinCancel">やめる</button></div>
+      <div class="pinlist" id="pinList"></div></div>
+    <div class="field"><label for="fDate">日付</label><input type="date" id="fDate" value="${f.date}"></div>
+    <div class="field"><span class="label">気になるパーツ（いくつでも）</span><div class="chips wrap" id="fParts">${PARTS.map(p=>`<button class="chip ${parts.includes(p)?'on':''}" data-p="${p}">${p}</button>`).join('')}</div></div>
+    <div class="field"><span class="label">今日使ったコスメ</span><div class="chips wrap" id="fCos">${cosmeChips}</div></div>
+    <div class="field"><label for="fFMemo">メモ</label><textarea id="fFMemo" placeholder="例：アイラインを長めにしたら似合った">${esc(f.memo)}</textarea></div>
+    <div class="btns">${id?'<button class="btn ghost" id="fDel" data-nobeep>削除</button>':''}<button class="btn" id="fSave" data-nobeep>保存</button></div>`);
+  const drawArea=()=>{
+    const tmp={photo,pins:pending?[...pins,{...pending,t:'…'}]:pins};
+    $('#pinArea').innerHTML='<div class="win">'+WINBAR('TAP ♡')+photoBox(tmp,'callouts')+'</div>';
+    if(pending){const hs=$('#pinArea').querySelectorAll('.heart');hs[hs.length-1]?.classList.add('pending');}
+    const pw=$('#pinArea .pw'),ph=pw.querySelector('.ph');calloutRO.observe(ph);requestAnimationFrame(()=>layoutCallouts($('#pinArea')));
+    ph.onclick=e=>{
+      if(!photo){$('#fPhoto').click();return;}
+      if(pins.length>=5){toast('ハートは5つまでです');return;}
+      const r=ph.getBoundingClientRect();
+      pending={x:Math.round((e.clientX-r.left)/r.width*1000)/10,y:Math.round((e.clientY-r.top)/r.height*1000)/10};
+      beep('pin');$('#pinInput').hidden=false;$('#pinText').value='';drawArea();$('#pinText').focus({preventScroll:true});
+    };
+    $('#pinList').innerHTML=pins.map((p,i)=>`<div class="pinitem"><svg viewBox="0 0 24 24" style="fill:var(--heart)">${HEART}</svg><span>${esc(p.t)}</span><button data-rm="${i}" aria-label="このハートを消す" data-nobeep>×</button></div>`).join('');
+    $('#pinList').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{pins.splice(+b.dataset.rm,1);beep('del');drawArea();});
+  };
+  const addPin=()=>{const t=$('#pinText').value.trim();if(!t){toast('ひとこと入れてね');return;}pins.push({...pending,t});pending=null;$('#pinInput').hidden=true;beep('save');drawArea();};
+  $('#pinAdd').onclick=addPin;
+  $('#pinText').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addPin();}});
+  $('#pinCancel').onclick=()=>{pending=null;$('#pinInput').hidden=true;drawArea();};
+  drawArea();
+  $('#fPhoto').onchange=async e=>{
+    const file=e.target.files[0];if(!file)return;
+    try{photo=await resizeImage(file,3/4);if(pins.length){pins=[];toast('写真を変えたのでハートをリセットしました');}
+      $('#pinHint').textContent='写真をタップすると、気になる場所にハートを付けられます';drawArea();}
+    catch(err){toast('写真を読み込めませんでした');}
+  };
+  $('#fParts').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const p=b.dataset.p;parts=parts.includes(p)?parts.filter(x=>x!==p):[...parts,p];b.classList.toggle('on');});
+  $('#fCos').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const c=b.dataset.c;cos=cos.includes(c)?cos.filter(x=>x!==c):[...cos,c];b.classList.toggle('on');});
+  $('#fSave').onclick=()=>{
+    const date=$('#fDate').value;if(!date){toast('日付を入れてね');return;}
+    if(!photo&&!parts.length&&!$('#fFMemo').value.trim()){toast('写真かメモを入れてね');return;}
+    Store.put('face',{...f,date,photo,parts,cosmeIds:cos,memo:$('#fFMemo').value.trim(),pins});
+    beep('save');closeSheet();render();toast('保存しました');
+  };
+  if(id)$('#fDel').onclick=function(){
+    if(!askDel(this)){beep('tap');return;}
+    Store.del('face',id);Store.data.notes.filter(n=>n.aId===id||n.bId===id).forEach(n=>Store.del('notes',n.id));
+    beep('del');closeSheet();render();toast('削除しました');
+  };
+}
+
+
+/* ===================== はじめての人への案内 ===================== */
+function openGuide(){
+  openSheet(`<div class="sheet-head"><h2>me:mo（ミーモ）とは？</h2><button class="x" onclick="closeSheet()" aria-label="閉じる">×</button></div>
+  <div class="guide">
+    <p class="lead">昨日より、ちょっと好きな自分へ。自分磨きをこっそり応援するWebアプリです。記録はこのスマホの中だけ。誰にも見られません。</p>
+    <h3><span class="n">1</span>COSMEMO（コスメの管理）</h3>
+    <p>持っているコスメやスキンケア、カラコンを登録すると、開けた日から使用期限を自動で計算します。期限切れや、もうすぐのものがひと目でわかります。使い切ったコスメや、ほしいコスメもメモできます。</p>
+    <h3><span class="n">2</span>FACELOG（顔の記録）</h3>
+    <p>顔の写真を残して、昨日・1週間前・1か月前の自分と2枚並べてくらべられます。気になる場所にハートとひとことを付けて、変化をメモできます。</p>
+    <h3><span class="n">3</span>ホーム画面に追加して使う</h3>
+    <p>ホーム画面に追加すると、アプリのように使えるWebアプリ（PWA）です。</p>
+    <div class="box"><b>iPhone</b>Safariで開く → 下の共有ボタン（□に↑）→「ホーム画面に追加」</div>
+    <div class="box"><b>Android</b>Chromeで開く → 右上の︙メニュー →「ホーム画面に追加」</div>
+    <div class="btns" style="margin-top:18px"><button class="btn" id="guideStart">はじめる</button></div>
+  </div>`);
+  $('#guideStart').onclick=()=>{try{localStorage.setItem('memo-welcomed-men','1');}catch(e){}closeSheet();};
+}
+/* ===================== 設定 ===================== */
+$('#openSettings').onclick=()=>{
+  const hasSample=['cosme','face','notes'].some(s=>Store.data[s].some(x=>x.sample));
+  openSheet(`
+    <div class="sheet-head"><h2>設定</h2><button class="x" onclick="closeSheet()" aria-label="閉じる">×</button></div>
+    <div class="set-group">
+      <div class="set-row"><div>タップの音<small>「ぽち」っと鳴ります</small></div><button class="switch ${Settings.sound?'on':''}" id="sSound" aria-label="タップの音"></button></div>
+      <div class="set-row"><div>ハートのメモを表示<small>写真の上のハートと吹き出し</small></div><button class="switch ${Settings.pins?'on':''}" id="sPins" aria-label="ハートのメモを表示"></button></div>
+    </div>
+    <div class="set-group">
+      <div class="set-row"><div>サンプルデータ<small>${hasSample?'今はサンプルを表示しています':'使い方の見本を入れられます'}</small></div><button class="set-btn" id="sSample">${hasSample?'サンプルを消す':'サンプルを入れる'}</button></div>
+    </div>
+    <div class="set-group"><div class="set-row"><div>使い方<small>me:mo（ミーモ）の使い方を見る</small></div><button class="set-btn" id="sGuide">見る</button></div></div>
+    <div class="set-group"><div class="set-row"><div>データについて<small>記録はこのスマホの中だけに保存されます。誰にも見られません。</small></div></div></div>`);
+  $('#sSound').onclick=e=>{Settings.sound=!Settings.sound;saveSettings();e.currentTarget.classList.toggle('on',Settings.sound);if(Settings.sound)beep('save');};
+  $('#sPins').onclick=e=>{Settings.pins=!Settings.pins;saveSettings();e.currentTarget.classList.toggle('on',Settings.pins);render();};
+  $('#sGuide').onclick=()=>openGuide();
+  $('#sSample').onclick=()=>{closeSheet();hasSample?clearSamples():loadSamples(false);};
+};
+
+/* ===================== サンプル（使ったときのイメージ） ===================== */
+function loadSamples(silent){
+  const g=Settings.skin==='men'?'men':'women',men=g==='men';
+  const T=todayStr(),ago=d=>addPeriod(T,{d:-d});let k=0;
+  const C=(name,brand,cat,buy,open,repi,memo)=>({id:'s_'+uid(),name,brand,cat,buyDate:buy==null?'':ago(buy),openDate:open==null?'':ago(open),period:CAT_MAP[cat].p,repi,memo,photo:'',created:Date.now()-(++k)*60000,sample:true,sv:SAMPLE_VER,g});
+  let cs,base,fs;
+  const id=n=>cs.find(c=>c.name===n).id;
+  const F=(d,img,parts,cosN,memo,pins)=>({id:'s_'+uid(),date:ago(d),photo:'sample:'+img,parts,cosmeIds:cosN.map(id),memo,pins:pins||[],created:Date.now()-d*1000,sample:true,sv:SAMPLE_VER,g});
+  const D=(x,d)=>({...x,state:'done',doneDate:ago(d)}),W=(x,by)=>({...x,state:'wish',by,buyDate:'',openDate:''});
+  if(men){
+  cs=[
+    C('泡立て洗顔フォーム','LUMIE','洗顔',40,38,'yes','さっぱりする'),
+    C('スクラブ洗顔','LUMIE','洗顔',120,110,'no','ヒリヒリした'),
+    C('オールインワンジェル','LUMIE','クリーム',50,45,'yes','これ1本でラク'),
+    C('さっぱり化粧水','LUMIE','化粧水',30,28,'yes',''),
+    C('しっとり乳液','LUMIE','乳液',60,55,'none',''),
+    C('ビタミン美容液','LUMIE','美容液',50,45,'yes','ニキビ跡に効いてる気がする'),
+    C('さらっと日焼け止めジェル','LUMIE','日焼け止め',200,190,'yes','ベタつかない'),
+    C('トーンアップBB','LUMIE','ファンデ（リキッド・クッション）',30,25,'yes','肌の色むらが消える'),
+    C('カバーコンシーラー','LUMIE','コンシーラー',30,20,'yes','クマとひげ跡に'),
+    C('眉ペンシル グレー','LUMIE','アイブロウ',40,35,'yes','描きやすい'),
+    C('テカリ防止パウダー','LUMIE','フェイスパウダー',100,90,'none','昼に直す用'),
+    C('薬用リップクリーム','mono care','リップ',200,180,'yes','乾燥しない'),
+    C('シートパック','clean form','パック（大袋）',40,38,'no','肌に合わなかった'),
+    C('マットヘアワックス','mono care','その他',120,100,'yes','前髪が軽く見える'),
+    C('シェービングジェル','mono care','その他',220,200,'none',''),
+    D(C('洗顔フォーム（旧）','LUMIE','洗顔',120,110,'no','つっぱった'),40),
+    D(C('ミニ化粧水（トライアル）','LUMIE','化粧水',30,28,'yes','続けて買った'),25),
+    D(C('リップクリーム（旧）','mono care','リップ',300,280,'yes',''),90),
+    W(C('メンズBBクリーム ナチュラル','LUMIE','ファンデ（リキッド・クッション）',null,null,'none','ひげ跡に良いらしい'),'友達のおすすめ'),
+    W(C('眉カット用ハサミ','LUMIE','その他',null,null,'none','眉を整える用'),'好きなYouTuber'),
+  ];
+  base=['泡立て洗顔フォーム','オールインワンジェル','さらっと日焼け止めジェル'];
+  fs=[
+    F(45,'male_01',['肌'],['スクラブ洗顔','オールインワンジェル'],'頬にニキビ。肌荒れもひどい',[{x:28,y:55,t:'ほっぺにニキビ、再び...><'},{x:42,y:29,t:'眉ぼさぼさ、整えたい...'}]),
+    F(38,'male_06',['肌','眉'],['泡立て洗顔フォーム','オールインワンジェル'],'まだざらざらする。洗顔を変えてみた',[{x:25,y:57,t:'肌ざらざら、洗顔変えてみる'}]),
+    F(30,'male_05',['輪郭'],[...base,'シェービングジェル'],'ひげの剃り残しが気になる',[{x:72,y:86,t:'あごのヒゲ剃り残し発見'},{x:32,y:55,t:'肌、ちょっと落ち着いてきた'}]),
+    F(21,'male_10',['輪郭'],[...base,'トーンアップBB'],'ひげ跡が青く見える',[{x:78,y:80,t:'ヒゲ跡が青い、BBで隠す？'}]),
+    F(14,'male_04',['髪'],[...base,'マットヘアワックス'],'髪色を明るくしてみた',[{x:55,y:8,t:'髪色明るくした、似合う？'},{x:32,y:56,t:'顔色まで明るく見える気がする'}]),
+    F(10,'male_09',['髪'],[...base,'マットヘアワックス'],'前髪が重いかも',[{x:50,y:18,t:'前髪いい感じ？コテでやる'}]),
+    F(7,'male_02',['目'],[...base,'ビタミン美容液'],'寝不足でクマが出た',[{x:44,y:45,t:'目の下のクマ気になる　コンシーラー研究'}]),
+    F(5,'male_07',['眉'],[...base,'眉ペンシル グレー','カバーコンシーラー'],'眉を整えた',[{x:44,y:31,t:'眉、ちょっと左が太い...'},{x:40,y:44,t:'クマ、コンシーラーで隠せた！'}]),
+    F(1,'male_08',['髪','肌'],[...base,'マットヘアワックス'],'前髪を軽くした',[{x:48,y:12,t:'おでこテカりがち、こまめにティッシュオフ'},{x:57,y:74,t:'左の口角下がりやすい'}]),
+    F(0,'male_03',['肌'],[...base,'ビタミン美容液','眉ペンシル グレー'],'肌の調子がいちばんいい',[{x:62,y:89,t:'あごニキビ治った！'},{x:40,y:31,t:'眉、今日ちょうどいい'},{x:76,y:47,t:'このハイライト、つやいい感じ'}]),
+  ];
+  }else{
+  cs=[
+    C('トーンアップ下地','LUMIE','下地',70,60,'yes','白くなりすぎないのがいい'),
+    C('毛穴カバー下地','sugar cloud','下地',200,190,'no','昼には崩れてた'),
+    C('ふんわりクッション','LUMIE','ファンデ（リキッド・クッション）',180,170,'yes','薄づきでツヤが出る'),
+    C('カバーコンシーラー','LUMIE','コンシーラー',40,35,'yes','そばかすを隠すならこれ'),
+    C('ぷるぷるティント 03','LUMIE','リップ',35,30,'yes','色はかわいいけど少し乾燥する'),
+    C('ベルベットリップ レッド','LUMIE','リップ',25,21,'no','赤は大人っぽすぎた'),
+    C('ちゅるんリップ コーラル','LUMIE','リップ',14,10,'yes','いちばん顔になじむ'),
+    C('4色アイシャドウ ピンク','LUMIE','アイシャドウ',130,120,'none','右下の色ばかり使う'),
+    C('ナチュラル眉パウダー','LUMIE','アイブロウ',90,80,'yes',''),
+    C('ロングカールマスカラ','mellow','マスカラ',120,100,'no','夕方にパンダ目になりがち'),
+    C('涙袋ラメ シャンパン','LUMIE','涙袋ラメ',60,55,'yes','ギラギラしすぎない'),
+    C('ちゅるんブラウン','petit lune','カラコン（1month）',45,40,'yes','裸眼っぽくて毎日使える'),
+    C('グレージュ','petit lune','カラコン（2week）',32,30,'no','ちょっと浮いて見えた'),
+    C('さっぱり化粧水','LUMIE','化粧水',25,20,'no','香りがちょっと苦手だった'),
+    C('ビタミン美容液','LUMIE','美容液',8,5,'yes','ニキビ跡に効いてる気がする'),
+    D(C('ミニ化粧水（トライアル）','LUMIE','化粧水',60,58,'yes','使い切りやすいサイズ'),4),
+    D(C('ラメライナー ピンク','LUMIE','アイライナー',150,140,'no','かわいいけど落ちやすかった'),20),
+    D(C('ぷるぷるティント 01','LUMIE','リップ',200,190,'yes','03の前に使ってた'),55),
+    W(C('ジェリーティント 05','LUMIE','リップ',null,null,'none','コーラル系で気になる'),'友達のおすすめ'),
+    W(C('くすみブルー下地','LUMIE','下地',null,null,'none','黄ぐすみに効くらしい'),'好きなYouTuber'),
+  ];
+  base=['トーンアップ下地','ふんわりクッション','ナチュラル眉パウダー'];
+  fs=[
+    F(45,'face_10',['肌'],['毛穴カバー下地','さっぱり化粧水'],'くすみと毛穴が気になる',[{x:76,y:56,t:'小鼻の毛穴、黒ずみ気になる...'},{x:42,y:31,t:'眉、ちょっと左が太い...'}]),
+    F(38,'face_06',['肌'],[...base,'カバーコンシーラー'],'そばかすが目立つ。コンシーラーで隠したい',[{x:38,y:56,t:'そばかす、コンシーラーで隠す？'},{x:72,y:73,t:'唇の色うすい、ティント足したい'}]),
+    F(30,'face_03',['目'],[...base,'グレージュ','ぷるぷるティント 03'],'グレージュのカラコンを試した。ちょっと浮く？',[{x:43,y:47,t:'このカラコン、ちょっと浮く...'},{x:55,y:12,t:'前髪いい感じ？コテでやる'},{x:66,y:74,t:'青みピンクリップ、良い'}]),
+    F(21,'face_04',['唇','目'],[...base,'ベルベットリップ レッド','4色アイシャドウ ピンク'],'赤リップ＆濃いめメイク。大人っぽすぎるかも',[{x:68,y:74,t:'赤リップ、今日の服には強すぎ...'},{x:44,y:43,t:'アイシャドウ濃すぎた、、'}]),
+    F(14,'face_09',['目'],[...base,'ちゅるんブラウン','ぷるぷるティント 03'],'カラコンをブラウンに戻した。なじむ',[{x:45,y:42,t:'ブラウンのカラコン、なじむ！'},{x:44,y:51,t:'目の下のクマ気になる　コンシーラー研究'}]),
+    F(10,'face_05',['唇'],[...base,'ちゅるんブラウン','ちゅるんリップ コーラル'],'コーラル系リップ。いちばん顔になじむ',[{x:76,y:67,t:'コーラルリップ、いちばんなじむ'},{x:40,y:57,t:'チーク、もう少し高めに入れたい'}]),
+    F(7,'face_02',['肌'],[...base,'ちゅるんリップ コーラル'],'頬にニキビができた',[{x:37,y:55,t:'ほっぺにニキビ、再び...><'},{x:63,y:69,t:'左の口角下がりやすい'}]),
+    F(5,'face_08',['肌'],['トーンアップ下地','ビタミン美容液'],'ニキビがまだ残ってる。ビタミン美容液を使い始めた',[{x:36,y:56,t:'ニキビ跡、ビタミン美容液でケア中'},{x:58,y:12,t:'おでこテカりがち、こまめにティッシュオフ'}]),
+    F(1,'face_07',['肌'],[...base,'ビタミン美容液','ちゅるんリップ コーラル'],'ニキビが治ってきた',[{x:40,y:56,t:'ほっぺのニキビ、うすくなってきた'},{x:44,y:49,t:'クマ、コンシーラーで消えた！'}]),
+    F(0,'face_01',['肌'],[...base,'ビタミン美容液','ちゅるんリップ コーラル','涙袋ラメ シャンパン'],'肌の調子がいちばんいい',[{x:64,y:86,t:'あごニキビ治った！'},{x:74,y:47,t:'このハイライト、つやいい感じ'},{x:68,y:71,t:'青みピンクリップ、良い'}]),
+  ];
+  }
+  const IMG={'シェービングジェル':'cosme/shaving-gel.jpg','シートパック':'cosme/sheet-pack.jpg','薬用リップクリーム':'cosme/lip-cream.jpg','リップクリーム（旧）':'cosme/lip-cream.jpg','マットヘアワックス':'cosme/hair-wax.jpg','グレージュ':'cosme/greige.jpg','ちゅるんブラウン':'cosme/churun-brown.jpg','ロングカールマスカラ':'cosme/mascara.jpg','毛穴カバー下地':'cosme/primer.jpg','泡立て洗顔フォーム':'cosme/m01_foam-wash.jpg','洗顔フォーム（旧）':'cosme/m01_foam-wash.jpg','スクラブ洗顔':'cosme/m02_scrub-wash.jpg','オールインワンジェル':'cosme/m03_allinone-gel.jpg','しっとり乳液':'cosme/m05_emulsion.jpg','さらっと日焼け止めジェル':'cosme/m07_sunscreen.jpg','トーンアップBB':'cosme/m08_toneup-bb.jpg','眉ペンシル グレー':'cosme/m10_brow-pencil.jpg','テカリ防止パウダー':'cosme/m11_oil-control-powder.jpg','メンズBBクリーム ナチュラル':'cosme/m13_mens-bb.jpg','眉カット用ハサミ':'cosme/m14_brow-scissors.jpg','トーンアップ下地':'cosme/w01_toneup-primer.jpg','ふんわりクッション':'cosme/w02_cushion.jpg','ナチュラル眉パウダー':'cosme/w03_brow-powder.jpg','ぷるぷるティント 03':'cosme/w05_tint03.jpg','ぷるぷるティント 01':'cosme/w05_tint03.jpg','ベルベットリップ レッド':'cosme/w06_velvet-red.jpg','ちゅるんリップ コーラル':'cosme/w07_coral-lip.jpg','4色アイシャドウ ピンク':'cosme/w08_eyeshadow-pink.jpg','涙袋ラメ シャンパン':'cosme/w09_namida-glitter.jpg','ラメライナー ピンク':'cosme/w13_glitter-liner.jpg','ジェリーティント 05':'cosme/w14_jelly-tint05.jpg','くすみブルー下地':'cosme/w15_blue-primer.jpg'};
+  const IMG2=men?{'さっぱり化粧水':'cosme/m04_toner.jpg','ビタミン美容液':'cosme/m06_vitamin-serum.jpg','カバーコンシーラー':'cosme/m09_concealer.jpg','ミニ化粧水（トライアル）':'cosme/m12_mini-toner.jpg'}:{'さっぱり化粧水':'cosme/w11_toner-fresh.jpg','ビタミン美容液':'cosme/w10_vitamin-serum.jpg','カバーコンシーラー':'cosme/w04_concealer.jpg','ミニ化粧水（トライアル）':'cosme/w12_mini-toner.jpg'};
+  cs.forEach(c=>{const p=IMG2[c.name]||IMG[c.name];if(p)c.photo=p;});
+  cs.forEach(c=>Store.put('cosme',c));fs.forEach(f=>Store.put('face',f));
+  const fd=d=>fs.find(f=>f.date===ago(d)).id;
+  const N=(a,b,text,t)=>Store.put('notes',{id:'s_'+uid(),aId:fd(a),bId:fd(b),text,created:Date.now()-t,sample:true,sv:SAMPLE_VER,g});
+  if(men){
+    N(45,0,'洗顔を変えたら、1か月半でニキビが治った',4000);
+    N(38,5,'眉を整えるだけで、印象がかなり変わる',3000);
+    N(30,21,'ひげ跡はBBクリームで目立たなくなる',2500);
+    N(10,1,'前髪は軽いほうがすっきり見える',2000);
+    N(7,0,'ちゃんと寝た日は、肌も目元も調子がいい',1000);
+  }else{
+    N(45,0,'1か月半で、くすみがだいぶ減った',4000);
+    N(30,14,'カラコンはグレーよりブラウンのほうが自然',3000);
+    N(21,10,'リップは赤よりコーラルのほうがなじむ',2000);
+    N(7,0,'頬のニキビは1週間で治った。ビタミン美容液が効いたかも',1000);
+  }
+  cmpA=fd(7);cmpB=fd(0);
+  try{localStorage.removeItem('memo-sample-cleared-men');}catch(e){}
+  render();if(!silent)toast('サンプルを入れました');
+}
+function removeSampleItems(){
+  for(const s of ['cosme','face','notes'])Store.data[s].filter(x=>x.sample).forEach(x=>Store.del(s,x.id));
+  Store.data.face.forEach(f=>{const k=(f.cosmeIds||[]).filter(cosmeName);if(k.length!==(f.cosmeIds||[]).length){f.cosmeIds=k;Store.put('face',f);}});
+}
+function clearSamples(){
+  removeSampleItems();
+  try{localStorage.setItem('memo-sample-cleared-men','1');}catch(e){}
+  beep('del');render();toast('サンプルを消しました');
+}
+$('#sampleClear').onclick=clearSamples;
+
+/* ===================== 起動 ===================== */
+function render(){
+  $('#fabLabel').textContent=tab==='cosme'?(cosmeSeg==='wish'?'メモ':'追加'):'記録';
+  $('#sampleBar').hidden=!['cosme','face','notes'].some(s=>Store.data[s].some(x=>x.sample));
+  tab==='cosme'?renderCosme():renderFace();
+}
+Store.init().then(()=>{
+  let cleared=false;try{cleared=localStorage.getItem('memo-sample-cleared-men')==='1';}catch(e){}
+  const old=['cosme','face','notes'].some(s=>Store.data[s].some(x=>x.sample&&(x.sv!==SAMPLE_VER||x.g!==Settings.skin)));
+  if(old)removeSampleItems();
+  const mine=Store.data.cosme.length||Store.data.face.length;
+  if(!cleared&&(!mine||old))loadSamples(true);else render();
+  let welcomed=false;try{welcomed=localStorage.getItem('memo-welcomed-men')==='1';}catch(e){}
+  if(!welcomed)setTimeout(openGuide,400);
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"name": "me:mo", "short_name": "me:mo", "start_url": "./index.html", "display": "standalone", "background_color": "#ffffff", "theme_color": "#F8DCE4", "icons": [{"src": "icon-women.png", "sizes": "1024x1024", "type": "image/png"}, {"src": "icon-women-180.png", "sizes": "180x180", "type": "image/png"}]}
